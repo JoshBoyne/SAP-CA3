@@ -106,3 +106,87 @@ button:disabled {
   background: #1d3a26;
   color: #9affb5;
 }
+
+.muted {
+  color: #9aa0ad;
+}
+
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.card {
+  display: block;
+  padding: 16px;
+  border-radius: 8px;
+  background: #1c1f27;
+  border: 1px solid #2c303b;
+  color: inherit;
+}
+
+.card:hover {
+  border-color: #4f7cff;
+  text-decoration: none;
+}
+
+.card h3 {
+  margin: 0 0 6px;
+  color: #ffffff;
+}
+
+.card p {
+  margin: 0;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.button {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: #4f7cff;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.button:hover {
+  text-decoration: none;
+  opacity: 0.9;
+}
+
+.post {
+  padding: 16px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: #1c1f27;
+  border: 1px solid #2c303b;
+}
+
+.original-post {
+  border-color: #3a4256;
+}
+
+.original-post h1 {
+  margin-top: 0;
+}
+
+.post-body {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.reply-form {
+  margin-top: 24px;
+}
+
+.form-page.wide {
+  max-width: 700px;
+}

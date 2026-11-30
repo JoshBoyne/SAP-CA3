@@ -1,13 +1,12 @@
-import {createContext, useContext, useEffect, useState} from 'react';
-import {api} from '../api/client'
+import { createContext, useContext, useEffect, useState } from 'react';
+import { api } from '../api/client';
 
 const AuthContext = createContext(null);
 
-export function AuthProvider({children}){
+export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    //when the pages loads -> ask backend if we're logged in already
     useEffect(() => {
         api.get('/auth/me')
             .then(setUser)
@@ -15,8 +14,8 @@ export function AuthProvider({children}){
             .finally(() => setLoading(false));
     }, []);
 
-    const login = async(username, password) => {
-        const loggedUser = await api.post('/auth/login', {username, password});
+    const login = async (username, password) => {
+        const loggedInUser = await api.post('/auth/login', { username, password });
         setUser(loggedInUser);
         return loggedInUser;
     };
@@ -29,12 +28,12 @@ export function AuthProvider({children}){
     };
 
     return (
-        <AuthContext.Provider value = {{user, loading, login, register, logout}}>
+        <AuthContext.Provider value={{ user, loading, login, register, logout }}>
             {children}
         </AuthContext.Provider>
     );
 }
 
-export function useAuth(){
+export function useAuth() {
     return useContext(AuthContext);
 }
