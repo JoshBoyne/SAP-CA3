@@ -1,5 +1,6 @@
 package com.sapca3.forum.service;
 
+import com.sapca3.forum.controller.AuthController;
 import com.sapca3.forum.dto.LoginRequest;
 import com.sapca3.forum.dto.RegisterRequest;
 import com.sapca3.forum.exception.ForbiddenException;
@@ -7,6 +8,7 @@ import com.sapca3.forum.exception.UnauthorisedException;
 import com.sapca3.forum.model.Role;
 import com.sapca3.forum.model.User;
 import com.sapca3.forum.repository.UserRepository;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,5 +60,22 @@ public class AuthService {
     public User getById(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new UnauthorisedException("Not logged in"));
+    }
+
+    @Transactional(readOnly = true)
+    public User requireCurrentUser(HttpSession session) {
+        Long userId = (Long) session.getAttribute(AuthController.SESSION_USER_ID);
+        if (userId == null) {
+            throw new UnauthorisedException("You must be logged in");
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UnauthorisedException("You must be logged in"));
+
+        if (user.isBanned()) {
+            throw new ForbiddenException("This account has been banned");
+        }
+
+        return user;
     }
 }
