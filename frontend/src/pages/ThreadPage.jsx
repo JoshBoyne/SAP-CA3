@@ -38,7 +38,9 @@ export default function ThreadPage() {
             <div className="post original-post">
                 <h1>{thread.title}</h1>
                 <p className="muted">
-                    by {thread.authorUsername} · {formatDate(thread.createdAt)}
+                    by <Link to={`/users/${thread.authorUsername}`}>{thread.authorUsername}</Link>
+                    {' · '}
+                    {formatDate(thread.createdAt)}
                 </p>
                 <p className="post-body">{thread.body}</p>
             </div>
