@@ -190,3 +190,59 @@ button:disabled {
 .form-page.wide {
   max-width: 700px;
 }
+
+.nav-search {
+  flex: 1;
+  max-width: 320px;
+  margin: 0 24px;
+}
+
+.nav-search input {
+  width: 100%;
+  padding: 8px 10px;
+}
+
+.link-button {
+  padding: 0;
+  background: none;
+  color: #7aa2ff;
+  font-size: 0.9rem;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+.small {
+  font-size: 0.85rem;
+  padding: 6px 10px;
+}
+
+.post-footer {
+  margin-top: 10px;
+}
+
+.report-form {
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.report-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #2c303b;
+  color: #c3c7d1;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+.profile-details p {
+  margin: 8px 0;
+}

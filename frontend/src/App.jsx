@@ -7,6 +7,9 @@ import RegisterPage from './pages/RegisterPage';
 import CategoryPage from './pages/CategoryPage';
 import ThreadPage from './pages/ThreadPage';
 import NewThreadPage from './pages/NewThreadPage';
+import SearchPage from './pages/SearchPage';
+import ProfilePage from './pages/ProfilePage';
+import EditProfilePage from './pages/EditProfilePage';
 
 export default function App() {
     return (
@@ -17,6 +20,7 @@ export default function App() {
                     <Route path="/" element={<HomePage />} />
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/register" element={<RegisterPage />} />
+                    <Route path="/search" element={<SearchPage />} />
                     <Route path="/categories/:id" element={<CategoryPage />} />
                     <Route
                         path="/categories/:id/new"
@@ -27,6 +31,15 @@ export default function App() {
                         }
                     />
                     <Route path="/threads/:id" element={<ThreadPage />} />
+                    <Route path="/users/:username" element={<ProfilePage />} />
+                    <Route
+                        path="/profile/edit"
+                        element={
+                            <ProtectedRoute>
+                                <EditProfilePage />
+                            </ProtectedRoute>
+                        }
+                    />
                     <Route path="*" element={<div className="page"><h1>Page not found</h1></div>} />
                 </Routes>
             </main>
