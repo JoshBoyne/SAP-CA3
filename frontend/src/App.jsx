@@ -10,6 +10,7 @@ import NewThreadPage from './pages/NewThreadPage';
 import SearchPage from './pages/SearchPage';
 import ProfilePage from './pages/ProfilePage';
 import EditProfilePage from './pages/EditProfilePage';
+import ModeratorPage from './pages/ModeratorPage';
 
 export default function App() {
     return (
@@ -37,6 +38,14 @@ export default function App() {
                         element={
                             <ProtectedRoute>
                                 <EditProfilePage />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/mod"
+                        element={
+                            <ProtectedRoute role="MODERATOR">
+                                <ModeratorPage />
                             </ProtectedRoute>
                         }
                     />

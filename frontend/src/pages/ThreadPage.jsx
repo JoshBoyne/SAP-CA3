@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import PostItem from '../components/PostItem';
@@ -9,6 +9,7 @@ import { formatDate } from '../utils/formatDate';
 export default function ThreadPage() {
     const { id } = useParams();
     const { user } = useAuth();
+    const navigate = useNavigate();
 
     const [thread, setThread] = useState(null);
     const [error, setError] = useState('');
@@ -23,6 +24,16 @@ export default function ThreadPage() {
         setThread((prev) => ({ ...prev, posts: [...prev.posts, newPost] }));
     };
 
+    const handleDeleteThread = async () => {
+        if (!window.confirm('Delete this thread and all of its replies?')) return;
+        try {
+            await api.del(`/mod/threads/${thread.id}`);
+            navigate(`/categories/${thread.categoryId}`);
+        } catch (err) {
+            setError(err.message);
+        }
+    };
+
     if (error) {
         return <div className="page"><p className="error">{error}</p></div>;
     }
@@ -31,12 +42,21 @@ export default function ThreadPage() {
         return <div className="page"><p>Loading...</p></div>;
     }
 
+    const isModerator = user?.role === 'MODERATOR';
+
     return (
         <div className="page">
             <p><Link to={`/categories/${thread.categoryId}`}>← {thread.categoryName}</Link></p>
 
             <div className="post original-post">
-                <h1>{thread.title}</h1>
+                <div className="page-header">
+                    <h1>{thread.title}</h1>
+                    {isModerator && (
+                        <button className="button-danger" onClick={handleDeleteThread}>
+                            Delete thread
+                        </button>
+                    )}
+                </div>
                 <p className="muted">
                     by <Link to={`/users/${thread.authorUsername}`}>{thread.authorUsername}</Link>
                     {' · '}
