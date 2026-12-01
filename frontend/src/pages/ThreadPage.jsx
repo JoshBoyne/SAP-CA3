@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import PostItem from '../components/PostItem';
@@ -10,6 +10,7 @@ export default function ThreadPage() {
     const { id } = useParams();
     const { user } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
 
     const [thread, setThread] = useState(null);
     const [error, setError] = useState('');
@@ -19,6 +20,18 @@ export default function ThreadPage() {
             .then(setThread)
             .catch((err) => setError(err.message));
     }, [id]);
+
+    useEffect(() => {
+        if (!thread || !location.hash) return;
+
+        document.querySelectorAll('.post.highlight').forEach((el) => el.classList.remove('highlight'));
+
+        const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) {
+            target.classList.add('highlight');
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }, [thread, location.hash]);
 
     const handleReplyAdded = (newPost) => {
         setThread((prev) => ({ ...prev, posts: [...prev.posts, newPost] }));

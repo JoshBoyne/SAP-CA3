@@ -273,3 +273,8 @@ button:disabled {
   background: #161920;
   border-radius: 4px;
 }
+
+.post.highlight {
+  border-color: #4f7cff;
+  box-shadow: 0 0 0 2px rgba(79, 124, 255, 0.35);
+}
