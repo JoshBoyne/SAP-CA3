@@ -13,6 +13,8 @@ export default function PostItem({ post }) {
                 <Link to={`/users/${post.authorUsername}`}>{post.authorUsername}</Link>
                 {' · '}
                 {formatDate(post.createdAt)}
+                {' · '}
+                <a href={`#post-${post.id}`} title="Link to this reply">#</a>
             </p>
             <p className="post-body">{post.body}</p>
 
