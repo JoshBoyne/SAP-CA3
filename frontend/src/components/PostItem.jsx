@@ -16,7 +16,7 @@ export default function PostItem({ post }) {
                 {' · '}
                 <a href={`#post-${post.id}`} title="Link to this reply">#</a>
             </p>
-            <p className="post-body">{post.body}</p>
+            <p className="post-body" dangerouslySetInnerHTML={{ __html: post.body }} />
 
             {canReport && (
                 <div className="post-footer">

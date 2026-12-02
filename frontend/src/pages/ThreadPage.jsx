@@ -24,9 +24,16 @@ export default function ThreadPage() {
     useEffect(() => {
         if (!thread || !location.hash) return;
 
+        const rawHash = decodeURIComponent(location.hash.slice(1));
+
+        const banner = document.getElementById('jump-banner');
+        if (banner) {
+            banner.innerHTML = 'Jumping to ' + rawHash;
+        }
+
         document.querySelectorAll('.post.highlight').forEach((el) => el.classList.remove('highlight'));
 
-        const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        const target = document.getElementById(rawHash);
         if (target) {
             target.classList.add('highlight');
             target.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -61,6 +68,8 @@ export default function ThreadPage() {
         <div className="page">
             <p><Link to={`/categories/${thread.categoryId}`}>← {thread.categoryName}</Link></p>
 
+            <div id="jump-banner"></div>
+
             <div className="post original-post">
                 <div className="page-header">
                     <h1>{thread.title}</h1>
@@ -75,7 +84,7 @@ export default function ThreadPage() {
                     {' · '}
                     {formatDate(thread.createdAt)}
                 </p>
-                <p className="post-body">{thread.body}</p>
+                <p className="post-body" dangerouslySetInnerHTML={{ __html: thread.body }} />
             </div>
 
             <h2>Replies ({thread.posts.length})</h2>
