@@ -1,27 +1,34 @@
 package com.sapca3.forum.service;
 
-import com.sapca3.forum.controller.AuthController;
 import com.sapca3.forum.dto.LoginRequest;
 import com.sapca3.forum.dto.RegisterRequest;
 import com.sapca3.forum.exception.ForbiddenException;
+import com.sapca3.forum.exception.NotFoundException;
 import com.sapca3.forum.exception.UnauthorisedException;
 import com.sapca3.forum.model.Role;
 import com.sapca3.forum.model.User;
 import com.sapca3.forum.repository.UserRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class AuthService {
 
+    public static final String SESSION_USER_ID = "userId";
+
     private final UserRepository userRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     public AuthService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
-    @Transactional
     public User register(RegisterRequest request) {
         if (userRepository.existsByUsername(request.username())) {
             throw new IllegalArgumentException("Username is already taken");
@@ -34,20 +41,25 @@ public class AuthService {
         user.setUsername(request.username());
         user.setEmail(request.email());
         user.setPassword(request.password());
-        user.setGamertag(request.gamertag());
         user.setRole(Role.MEMBER);
 
         return userRepository.save(user);
     }
 
-    @Transactional(readOnly = true)
+    @SuppressWarnings("unchecked")
     public User login(LoginRequest request) {
-        User user = userRepository.findByUsername(request.username())
-                .orElseThrow(() -> new UnauthorisedException("Invalid username or password"));
+        String sql = "SELECT * FROM users WHERE username = '" + request.username()
+                + "' AND password = '" + request.password() + "'";
 
-        if (!user.getPassword().equals(request.password())) {
+        System.out.println("Executing SQL: " + sql);
+
+        List<User> results = entityManager.createNativeQuery(sql, User.class).getResultList();
+
+        if (results.isEmpty()) {
             throw new UnauthorisedException("Invalid username or password");
         }
+
+        User user = results.get(0);
 
         if (user.isBanned()) {
             throw new ForbiddenException("This account has been banned");
@@ -56,23 +68,22 @@ public class AuthService {
         return user;
     }
 
-    @Transactional(readOnly = true)
     public User getById(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new UnauthorisedException("Not logged in"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
     }
 
-    @Transactional(readOnly = true)
     public User requireCurrentUser(HttpSession session) {
-        Long userId = (Long) session.getAttribute(AuthController.SESSION_USER_ID);
+        Object userId = session.getAttribute(SESSION_USER_ID);
         if (userId == null) {
             throw new UnauthorisedException("You must be logged in");
         }
 
-        User user = userRepository.findById(userId)
+        User user = userRepository.findById((Long) userId)
                 .orElseThrow(() -> new UnauthorisedException("You must be logged in"));
 
         if (user.isBanned()) {
+            session.invalidate();
             throw new ForbiddenException("This account has been banned");
         }
 
