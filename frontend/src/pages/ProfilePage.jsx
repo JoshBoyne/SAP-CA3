@@ -44,7 +44,9 @@ export default function ProfilePage() {
             <div className="post profile-details">
                 <p><strong>Gamertag:</strong> {profile.gamertag || <span className="muted">Not set</span>}</p>
                 <p><strong>Bio:</strong></p>
-                <p className="post-body">{profile.bio || <span className="muted">No bio yet.</span>}</p>
+                {profile.bio
+                    ? <p className="post-body" dangerouslySetInnerHTML={{ __html: profile.bio }} />
+                    : <p className="post-body"><span className="muted">No bio yet.</span></p>}
                 <p className="muted">Member since {formatDate(profile.createdAt)}</p>
             </div>
         </div>

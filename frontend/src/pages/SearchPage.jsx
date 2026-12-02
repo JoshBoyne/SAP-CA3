@@ -40,7 +40,9 @@ export default function SearchPage() {
             {data && (
                 <>
                     <p>
-                        Results for <strong>{data.query}</strong> ({data.results.length})
+                        Results for{' '}
+                        <strong dangerouslySetInnerHTML={{ __html: data.query }} />{' '}
+                        ({data.results.length})
                     </p>
 
                     {data.results.length === 0 ? (
