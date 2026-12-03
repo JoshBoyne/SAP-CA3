@@ -9,6 +9,7 @@ import com.sapca3.forum.model.Role;
 import com.sapca3.forum.model.User;
 import com.sapca3.forum.repository.UserRepository;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,9 +17,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthService(UserRepository userRepository) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -33,7 +36,7 @@ public class AuthService {
         User user = new User();
         user.setUsername(request.username());
         user.setEmail(request.email());
-        user.setPassword(request.password());
+        user.setPassword(passwordEncoder.encode(request.password()));//hashed with BCrypt
         user.setGamertag(request.gamertag());
         user.setRole(Role.MEMBER);
 
@@ -45,14 +48,13 @@ public class AuthService {
         User user = userRepository.findByUsername(request.username())
                 .orElseThrow(() -> new UnauthorisedException("Invalid username or password"));
 
-        if (!user.getPassword().equals(request.password())) {
+        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
             throw new UnauthorisedException("Invalid username or password");
         }
 
         if (user.isBanned()) {
             throw new ForbiddenException("This account has been banned");
         }
-
         return user;
     }
 

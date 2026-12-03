@@ -4,6 +4,7 @@ import com.sapca3.forum.model.*;
 import com.sapca3.forum.repository.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Component
 public class DataSeeder implements CommandLineRunner {
@@ -12,15 +13,18 @@ public class DataSeeder implements CommandLineRunner {
     private final CategoryRepository categoryRepository;
     private final ThreadRepository threadRepository;
     private final PostRepository postRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public DataSeeder(UserRepository userRepository,
                       CategoryRepository categoryRepository,
                       ThreadRepository threadRepository,
-                      PostRepository postRepository) {
+                      PostRepository postRepository,
+                      PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
         this.threadRepository = threadRepository;
         this.postRepository = postRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -31,12 +35,12 @@ public class DataSeeder implements CommandLineRunner {
 
         /*
          *USERS
-         * - insecure branch will keep plaintext, secure branch will hash them
+         * - secure branch stores the BCrypt hashes instead of plaintext
          */
         User member = new User();
         member.setUsername("member1");
         member.setEmail("member1@example.com");
-        member.setPassword("Member123!");
+        member.setPassword(passwordEncoder.encode("Member123!"));//hashed
         member.setRole(Role.MEMBER);
         member.setGamertag("FragMaster");
         member.setDiscordHandle("fragmaster#1234");
@@ -46,7 +50,7 @@ public class DataSeeder implements CommandLineRunner {
         User moderator = new User();
         moderator.setUsername("mod1");
         moderator.setEmail("mod1@example.com");
-        moderator.setPassword("Moderator123!");
+        moderator.setPassword(passwordEncoder.encode("Moderator123!"));//hashed
         moderator.setRole(Role.MODERATOR);
         moderator.setGamertag("ModSquad");
         moderator.setDiscordHandle("modsquad#0001");
