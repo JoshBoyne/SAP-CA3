@@ -3,14 +3,15 @@ package com.sapca3.forum.controller;
 import com.sapca3.forum.dto.LoginRequest;
 import com.sapca3.forum.dto.RegisterRequest;
 import com.sapca3.forum.dto.UserProfileDto;
+import com.sapca3.forum.event.SecurityEventAudit;
 import com.sapca3.forum.exception.UnauthorisedException;
 import com.sapca3.forum.model.User;
 import com.sapca3.forum.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
@@ -20,9 +21,11 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController{
     public static final String SESSION_USER_ID = "userId";
     private final AuthService authService;
+    private final ApplicationEventPublisher events;
 
-    public AuthController(AuthService authService){
+    public AuthController(AuthService authService, ApplicationEventPublisher events){
         this.authService = authService;
+        this.events = events;
     }
 
     //secure - accessing the token here forces spring to set the XSRF-token cookie
@@ -56,6 +59,10 @@ public class AuthController{
     public ResponseEntity<Void> logout(HttpServletRequest httpRequest){
         HttpSession session = httpRequest.getSession(false);
         if(session != null){
+            Long userId = (Long) session.getAttribute(SESSION_USER_ID);
+            if(userId != null){
+                events.publishEvent(new SecurityEventAudit("LOGOUT", null, "userId=" + userId));
+            }
             session.invalidate();
         }
         return ResponseEntity.noContent().build();
@@ -69,6 +76,4 @@ public class AuthController{
         }
         return UserProfileDto.from(authService.getById(userId));
     }
-
-
 }
