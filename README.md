@@ -29,7 +29,7 @@ This creates the `forum` database and a `forum_user` account. The tables are cre
 The database credentials are read from a `.env` file in the project root. Copy the example file and keep the default values that match `database/setup.sql`
 
 ```bash
-cp .env.example .env
+.env.example .env
 ```
 
 `.env` contains:
