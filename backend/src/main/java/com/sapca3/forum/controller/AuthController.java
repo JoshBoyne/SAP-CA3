@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -22,6 +23,13 @@ public class AuthController{
 
     public AuthController(AuthService authService){
         this.authService = authService;
+    }
+
+    //secure - accessing the token here forces spring to set the XSRF-token cookie
+    //frontend calls this before its first state changing request
+    @GetMapping("/csrf")
+    public CsrfToken csrf(CsrfToken token){
+        return token;
     }
 
     @PostMapping("/register")
