@@ -62,6 +62,7 @@ public class DataSeeder implements CommandLineRunner {
         Category rpg = categoryRepository.save(new Category("RPG", "Role-playing games"));
         Category indie = categoryRepository.save(new Category("Indie", "Independent games"));
         Category lfg = categoryRepository.save(new Category("LFG", "Looking for group"));
+        categoryRepository.save(new Category("General", "Anything else"));
 
         // THREADS
         ForumThread t1 = new ForumThread();
