@@ -2,7 +2,6 @@ package com.sapca3.forum.model;
 
 import jakarta.persistence.*;
 import org.springframework.cglib.core.Local;
-
 import java.time.LocalDateTime;
 
 @Entity
@@ -36,6 +35,13 @@ public class User{
 
     @Column(nullable = false)
     private boolean banned = false;
+
+    //secure - account lockout tracking
+    @Column(name = "failed_login_attempts", nullable = false)
+    private int failedLoginAttempts = 0;
+
+    @Column(name = "locked_until")
+    private LocalDateTime lockedUntil;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
@@ -109,6 +115,22 @@ public class User{
 
     public void setBanned(boolean banned) {
         this.banned = banned;
+    }
+
+    public int getFailedLoginAttempts(){
+        return failedLoginAttempts;
+    }
+
+    public void setFailedLoginAttempts(int failedLoginAttempts) {
+        this.failedLoginAttempts = failedLoginAttempts;
+    }
+
+    public LocalDateTime getLockedUntil(){
+        return lockedUntil;
+    }
+
+    public void setLockedUntil(LocalDateTime lockedUntil){
+        this.lockedUntil = lockedUntil;
     }
 
     public LocalDateTime getCreatedAt() {

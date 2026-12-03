@@ -13,8 +13,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 @Service
 public class AuthService {
+
+    private static final int MAX_FAILED_ATTEMPTS = 5;
+    private static final long LOCK_MINUTES = 15;
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -43,18 +48,48 @@ public class AuthService {
         return userRepository.save(user);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(noRollbackFor = { UnauthorisedException.class, ForbiddenException.class })
     public User login(LoginRequest request) {
         User user = userRepository.findByUsername(request.username())
                 .orElseThrow(() -> new UnauthorisedException("Invalid username or password"));
 
+        //if a previous lock has expired - clear it and start from fresh
+        if (user.getLockedUntil() != null && user.getLockedUntil().isBefore(LocalDateTime.now())) {
+            user.setFailedLoginAttempts(0);
+            user.setLockedUntil(null);
+        }
+
+        //if youre still locked
+        if (user.getLockedUntil() != null && user.getLockedUntil().isAfter(LocalDateTime.now())) {
+            throw new ForbiddenException(
+                    "Account locked due to too many failed attempts. Try again later.");
+        }
+
+        //wrong password - count the failure and lock if the limit is hit
         if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+            user.setFailedLoginAttempts(user.getFailedLoginAttempts() + 1);
+            if (user.getFailedLoginAttempts() >= MAX_FAILED_ATTEMPTS) {
+                user.setLockedUntil(LocalDateTime.now().plusMinutes(LOCK_MINUTES));
+                userRepository.save(user);
+                throw new ForbiddenException(
+                        "Account locked due to too many failed attempts. Try again in "
+                                + LOCK_MINUTES + " minutes.");
+            }
+            userRepository.save(user);
             throw new UnauthorisedException("Invalid username or password");
         }
 
         if (user.isBanned()) {
             throw new ForbiddenException("This account has been banned");
         }
+
+        //login success - reset the counter if its needed
+        if (user.getFailedLoginAttempts() > 0 || user.getLockedUntil() != null) {
+            user.setFailedLoginAttempts(0);
+            user.setLockedUntil(null);
+            userRepository.save(user);
+        }
+
         return user;
     }
 
